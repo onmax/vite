@@ -1,8 +1,31 @@
 diff --git a/index.js b/index.js
-index 8752893ca4986cf05103a46c438223b7ee4e1907..9185d79f6ee5194bf259dd252b8105d9846cda6c 100644
+index 8752893ca4986cf05103a46c438223b7ee4e1907..2b44d703edb7fd50c89e44d42e965529fd40e7e1 100644
 --- a/index.js
 +++ b/index.js
-@@ -915,6 +915,8 @@ _closePath(path) {
+@@ -425,16 +425,19 @@ add(paths_, _origAdd, _internal) {
+   paths = paths.filter((path) => {
+     if (path.startsWith(BANG)) {
+       this._ignoredPaths.add(path.slice(1));
++      // PATCH: make the new ignored path effective
++      this._userIgnored = undefined;
+       return false;
+     }
+ 
+     // if a path is being added that was previously ignored, stop ignoring it
+-    this._ignoredPaths.delete(path);
+-    this._ignoredPaths.delete(path + SLASH_GLOBSTAR);
++    const removed = this._ignoredPaths.delete(path);
++    const removedGlob = this._ignoredPaths.delete(path + SLASH_GLOBSTAR);
+ 
+     // reset the cached userIgnored anymatch fn
+     // to make ignoredPaths changes effective
+-    this._userIgnored = undefined;
++    // PATCH: only when they changed, so adding a path does not compile the ignore globs again
++    if (removed || removedGlob) this._userIgnored = undefined;
+ 
+     return true;
+   });
+@@ -915,6 +918,8 @@ _closePath(path) {
   * @param {Path} path
   */
  _closeFile(path) {
@@ -11,7 +34,7 @@ index 8752893ca4986cf05103a46c438223b7ee4e1907..9185d79f6ee5194bf259dd252b8105d9
    const closers = this._closers.get(path);
    if (!closers) return;
    closers.forEach(closer => closer());
-@@ -928,6 +930,8 @@ _closeFile(path) {
+@@ -928,6 +933,8 @@ _closeFile(path) {
   */
  _addPathCloser(path, closer) {
    if (!closer) return;
