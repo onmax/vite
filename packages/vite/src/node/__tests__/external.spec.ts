@@ -14,7 +14,31 @@ describe('createIsConfiguredAsExternal', () => {
     const isExternal = await createIsExternal(true)
     expect(isExternal('@vitejs/cjs-ssr-dep')).toBe(true)
   })
+
+  test('shares the package cache of the config', async () => {
+    const resolvedConfig = await createConfig(true)
+    const isExternal = createIsConfiguredAsExternal(
+      new PartialEnvironment('ssr', resolvedConfig),
+    )
+    expect(isExternal('@vitejs/cjs-ssr-dep')).toBe(true)
+    expect(
+      [...resolvedConfig.packageCache.values()].some(
+        (pkg) => pkg.data.name === '@vitejs/cjs-ssr-dep',
+      ),
+    ).toBe(true)
+  })
 })
+
+async function createConfig(external?: true) {
+  return resolveConfig(
+    {
+      configFile: false,
+      root: fileURLToPath(new URL('./', import.meta.url)),
+      resolve: { external },
+    },
+    'serve',
+  )
+}
 
 async function createIsExternal(external?: true) {
   const resolvedConfig = await resolveConfig(

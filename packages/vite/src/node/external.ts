@@ -51,6 +51,7 @@ export function createIsConfiguredAsExternal(
     isProduction: false,
     isBuild: true,
     conditions: targetConditions,
+    packageCache: config.packageCache,
   }
 
   const isExternalizable = (
